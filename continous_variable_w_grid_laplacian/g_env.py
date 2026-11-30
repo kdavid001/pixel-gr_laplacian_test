@@ -1,11 +1,9 @@
-import sys
-
 import pygame
 
-pygame.font.init()
-clock = pygame.time.Clock()
+pygame.init()
 width, height = 400, 400
 block_size = 80
+x, y = width // block_size, height // block_size
 
 
 # agent_width, agent_height = width // block_size, height // block_size
@@ -24,32 +22,67 @@ class GEnv:
             for y in range(0, self.height, self.block_size):
                 rect = pygame.Rect(x, y, self.block_size, self.block_size)
                 pygame.draw.rect(self.screen, (200, 200, 200), rect, 1)
-        pygame.display.flip()
 
 
 class Agent:
-    def __init__(self, x, y, agent_width, agent_height):
-        self.x, self.y = x, y
-        self.width, self.height = agent_width, agent_height
-        self.agent = pygame.Rect(x, y, self.width, self.height)
+    def __init__(self, x, y, block_size):
+        self.x = x
+        self.y = y
+        self.width = block_size
+        self.height = block_size
+
+    def move(self, dx, dy, x, y):
+        new_x = self.x + dx
+        new_y = self.y + dy
+
+        if 0 <= new_x < x and 0 <= new_y < y:
+            self.x = new_x
+            self.y = new_y
+
+    def draw(self, screen):
+        rect = pygame.Rect(self.x * self.width,
+                           self.y * self.height,
+                           self.width, self.height)
+        pygame.draw.rect(screen, (200, 80, 200), rect)
 
 
-game_active = True
-game_over = False
-genv = GEnv(width, height, block_size)
+
+terminal = (4,4)
 
 
 def main():
-    while True:
-        genv.draw_grid()
+    clock = pygame.time.Clock()
+    genv = GEnv(width, height, block_size)
+    agent = Agent(0, 0, block_size)
+    running = True
+
+    while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                pygame.quit()
-                sys.exit()
+                running = False
 
-            if game_over and event.type == pygame.KEYDOWN:
+            elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
-                    pygame.quit()
+                    running = False
+                elif event.key == pygame.K_UP:
+                    agent.move(0, -1, x, y)
+                elif event.key == pygame.K_DOWN:
+                    agent.move(0, 1, x, y)
+                elif event.key == pygame.K_LEFT:
+                    agent.move(-1, 0, x, y)
+                elif event.key == pygame.K_RIGHT:
+                    agent.move(1, 0, x, y)
+
+            genv.draw_grid()
+            agent.draw(genv.screen)
+            pygame.display.flip()
+            clock.tick(60)
+
+        #using this for now
+        if (agent.x, agent.y) == terminal:
+            running = False
+
+    pygame.quit()
 
 
 if __name__ == '__main__':
