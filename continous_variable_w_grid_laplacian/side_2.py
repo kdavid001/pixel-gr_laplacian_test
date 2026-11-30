@@ -1,6 +1,6 @@
 # TODO: Switch to auto here:
 
-from side import SimpleEnv
+from g_env import SimpleEnv
 from minigrid.manual_control import ManualControl
 
 def main():
